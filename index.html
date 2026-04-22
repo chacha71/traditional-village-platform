@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5G网络下AI驱动的重庆市传统村落文化技术基因应用平台（演示版）</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a5fb4;
+            --secondary-color: #26a269;
+            --accent-color: #c64600;
+            --light-bg: #f8f9fa;
+            --dark-text: #2e3436;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .app-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin: 20px;
+            min-height: calc(100vh - 40px);
+            overflow: hidden;
+        }
+        
+        .navbar {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            padding: 1rem 0;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+        
+        .nav-link {
+            color: rgba(255,255,255,0.9) !important;
+            font-weight: 500;
+            margin: 0 0.5rem;
+            transition: all 0.3s;
+            border-radius: 8px;
+            padding: 0.5rem 1rem !important;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+        
+        .page {
+            display: none;
+            padding: 2rem;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary-color), #4a86e8);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .bim-model {
+            background: linear-gradient(45deg, #2c3e50, #4ca1af);
+            height: 300px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bim-model::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(transparent, rgba(255,255,255,0.1), transparent);
+            animation: rotate 6s linear infinite;
+        }
+        
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+        
+        .upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--primary-color);
+            background: rgba(26, 95, 180, 0.05);
+        }
+        
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        
+        .route-card {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .route-card:hover {
+            transform: scale(1.02);
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                margin: 10px;
+            }
+            .page {
+                padding: 1rem;
+            }
+            .stat-number {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- 导航栏 -->
+        <nav class="navbar navbar-expand-lg">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-mountain-city me-2"></i>
+                    传统村落文化基因平台
+                </a>
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link active" href="#" onclick="showPage('home')">
+                        <i class="fas fa-home me-1"></i>首页
+                    </a>
+                    <a class="nav-link" href="#" onclick="showPage('gene')">
+                        <i class="fas fa-dna me-1"></i>文化基因
+                    </a>
+                    <a class="nav-link" href="#" onclick="showPage('ai')">
+                        <i class="fas fa-robot me-1"></i>AI识别
+                    </a>
+                    <a class="nav-link" href="#" onclick="showPage('bim')">
+                        <i class="fas fa-cube me-1"></i>BIM模型
+                    </a>
+                    <a class="nav-link" href="#" onclick="showPage('data')">
+                        <i class="fas fa-database me-1"></i>数据管理
+                    </a>
+                    <a class="nav-link" href="#" onclick="showPage('guide')">
+                        <i class="fas fa-map-marked-alt me-1"></i>智慧导览
+                    </a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 页面内容 -->
+        <div class="container-fluid">
+            <!-- 首页 -->
+            <div id="home" class="page active">
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <h1 class="display-4 fw-bold text-center mb-4" style="color: var(--primary-color);">
+                            传统村落文化基因数据大屏
+                        </h1>
+                        <p class="text-center text-muted mb-5">5G网络下AI驱动的重庆市传统村落文化技术基因应用平台</p>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="stat-number">128</div>
+                            <div>已收录村落</div>
+                            <i class="fas fa-village mt-2" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="stat-number">2,456</div>
+                            <div>文化基因数据</div>
+                            <i class="fas fa-dna mt-2" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="stat-number">89%</div>
+                            <div>AI识别准确率</div>
+                            <i class="fas fa-brain mt-2" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card stat-card">
+                            <div class="stat-number">15</div>
+                            <div>BIM模型数量</div>
+                            <i class="fas fa-cube mt-2" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">村落分布热力图</h5>
+                                <canvas id="heatMap" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">基因类型分布</h5>
+                                <canvas id="genePie" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h4>快速导航</h4>
+                                <div class="d-flex justify-content-center flex-wrap gap-3 mt-3">
+                                    <button class="btn btn-primary" onclick="showPage('gene')">
+                                        <i class="fas fa-dna me-2"></i>查看文化基因
+                                    </button>
+                                    <button class="btn btn-primary" onclick="showPage('ai')">
+                                        <i class="fas fa-robot me-2"></i>体验AI识别
+                                    </button>
+                                    <button class="btn btn-primary" onclick="showPage('bim')">
+                                        <i class="fas fa-cube me-2"></i>浏览BIM模型
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 文化基因展示页 -->
+            <div id="gene" class="page">
+                <h2 class="mb-4" style="color: var(--primary-color);">
+                    <i class="fas fa-dna me-2"></i>传统村落文化基因展示
+                </h2>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">文化基因类型分布</h5>
+                                <canvas id="geneChart" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">基因特征统计</h5>
+                                <canvas id="featureRadar" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-archway text-primary me-2"></i>
+                                    建筑基因
+                                </h5>
+                                <p class="card-text">穿斗式结构、吊脚楼、天井院落等传统建筑特征</p>
+                                <button class="btn btn-outline-primary btn-sm" onclick="showGeneDetail('建筑基因')">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-utensils text-success me-2"></i>
+                                    饮食基因
+                                </h5>
+                                <p class="card-text">传统烹饪技艺、特色食材、饮食习俗等文化特征</p>
+                                <button class="btn btn-outline-success btn-sm" onclick="showGeneDetail('饮食基因')">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">
+                                    <i class="fas fa-music text-warning me-2"></i>
+                                    艺术基因
+                                </h5>
+                                <p class="card-text">民间歌舞、传统手工艺、戏曲表演等艺术形式</p>
+                                <button class="btn btn-outline-warning btn-sm" onclick="showGeneDetail('艺术基因')">查看详情</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI建筑识别页 -->
+            <div id="ai" class="page">
+                <h2 class="mb-4" style="color: var(--primary-color);">
+                    <i class="fas fa-robot me-2"></i>AI建筑识别演示
+                </h2>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h5 class="card-title">上传建筑图片</h5>
+                                <div class="upload-area" onclick="uploadImage()">
+                                    <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: #ddd;"></i>
+                                    <p class="mt-3 text-muted">点击上传建筑图片或拖拽文件到此区域</p>
+                                    <small class="text-muted">支持 JPG、PNG 格式，最大 10MB</small>
+                                </div>
+                                <button class="btn btn-primary mt-3" onclick="simulateUpload()">
+                                    <i class="fas fa-camera me-2"></i>模拟上传
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">识别结果预览</h5>
+                                <div id="resultPreview" class="text-center p-4">
+                                    <i class="fas fa-image" style="font-size: 4rem; color: #eee;"></i>
+                                    <p class="mt-3 text-muted">等待上传图片...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">识别历史记录</h5>
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>图片名称</th>
+                                                <th>识别结果</th>
+                                                <th>置信度</th>
+                                                <th>识别时间</th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="historyTable">
+                                            <tr>
+                                                <td>sample_house.jpg</td>
+                                                <td>穿斗式吊脚楼</td>
+                                                <td>94.2%</td>
+                                                <td>2024-03-20 14:30</td>
+                                                <td><button class="btn btn-sm btn-outline-primary" onclick="viewDetail('穿斗式吊脚楼')">查看</button></td>
+                                            </tr>
+                                            <tr>
+                                                <td>village_01.jpg</td>
+                                                <td>天井院落</td>
+                                                <td>89.7%</td>
+                                                <td>2024-03-20 13:15</td>
+                                                <td><button class="btn btn-sm btn-outline-primary" onclick="viewDetail('天井院落')">查看</button></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BIM模型查看页 -->
+            <div id="bim" class="page">
+                <h2 class="mb-4" style="color: var(--primary-color);">
+                    <i class="fas fa-cube me-2"></i>BIM模型三维展示
+                </h2>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">传统村落BIM模型</h5>
+                                <div class="bim-model">
+                                    <div class="text-center">
+                                        <i class="fas fa-cube" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                                        <h4>3D BIM模型展示</h4>
+                                        <p>模型加载中... 可进行旋转、缩放操作</p>
+                                        <button class="btn btn-light mt-2" onclick="rotateModel()">
+                                            <i class="fas fa-sync me-2"></i>旋转模型
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">模型信息</h5>
+                                <div class="mb-3">
+                                    <strong>模型名称：</strong>龚滩古镇BIM模型<br>
+                                    <strong>文件大小：</strong>156 MB<br>
+                                    <strong>构件数量：</strong>2,845个<br>
+                                    <strong>创建时间：</strong>2024-02-15
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">查看视角：</label>
+                                    <select class="form-select" onchange="changeView(this.value)">
+                                        <option value="front">正面视图</option>
+                                        <option value="top">俯视图</option>
+                                        <option value="3d">3D视图</option>
+                                        <option value="section">剖面图</option>
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary w-100" onclick="showModelDetails()">
+                                    <i class="fas fa-info-circle me-2"></i>查看详细信息
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h5>其他可用模型</h5>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-home" style="font-size: 2rem; color: var(--primary-color);"></i>
+                                        <h6 class="mt-2">龙潭古镇</h6>
+                                        <small class="text-muted">明清建筑群</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-tree" style="font-size: 2rem; color: var(--secondary-color);"></i>
+                                        <h6 class="mt-2">濯水古镇</h6>
+                                        <small class="text-muted">吊脚楼群落</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-water" style="font-size: 2rem; color: #1a5fb4;"></i>
+                                        <h6 class="mt-2">洪安边城</h6>
+                                        <small class="text-muted">滨水建筑</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-mountain" style="font-size: 2rem; color: #c64600;"></i>
+                                        <h6 class="mt-2">金佛山村落</h6>
+                                        <small class="text-muted">山地民居</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 数据管理页 -->
+            <div id="data" class="page">
+                <h2 class="mb-4" style="color: var(--primary-color);">
+                    <i class="fas fa-database me-2"></i>村落数据管理
+                </h2>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" class="form-control" placeholder="搜索村落名称..." id="searchInput">
+                            <button class="btn btn-primary" onclick="searchData()">
+                                <i class="fas fa-search me-2"></i>搜索
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button class="btn btn-success" onclick="showAddForm()">
+                            <i class="fas fa-plus me-2"></i>新增村落
+                        </button>
+                        <button class="btn btn-outline-secondary ms-2" onclick="exportData()">
+                            <i class="fas fa-download me-2"></i>导出数据
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>村落ID</th>
+                                        <th>村落名称</th>
+                                        <th>所在区县</th>
+                                        <th>建筑类型</th>
+                                        <th>文化等级</th>
+                                        <th>录入时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTable">
+                                    <tr>
+                                        <td>CQ001</td>
+                                        <td>龚滩古镇</td>
+                                        <td>酉阳县</td>
+                                        <td>吊脚楼</td>
+                                        <td><span class="badge bg-success">国家级</span></td>
+                                        <td>2023-05-12</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="editData('CQ001')">编辑</button>
+                                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteData('CQ001')">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>CQ002</td>
+                                        <td>龙潭古镇</td>
+                                        <td>酉阳县</td>
+                                        <td>天井院</td>
+                                        <td><span class="badge bg-warning">省级</span></td>
+                                        <td>2023-06-18</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="editData('CQ002')">编辑</button>
+                                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteData('CQ002')">删除</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>CQ003</td>
+                                        <td>濯水古镇</td>
+                                        <td>黔江区</td>
+                                        <td>吊脚楼</td>
+                                        <td><span class="badge bg-success">国家级</span></td>
+                                        <td>2023-07-22</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary" onclick="editData('CQ003')">编辑</button>
+                                            <button class="btn btn-sm btn-outline-danger ms-1" onclick="deleteData('CQ003')">删除</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <nav aria-label="Page navigation" class="mt-3">
+                            <ul class="pagination justify-content-center">
+                                <li class="page-item disabled"><a class="page-link" href="#">上一页</a></li>
+                                <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                                <li class="page-item"><a class="page-link" href="#">2</a></li>
+                                <li class="page-item"><a class="page-link" href="#">3</a></li>
+                                <li class="page-item"><a class="page-link" href="#">下一页</a></li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 智慧导览页 -->
+            <div id="guide" class="page">
+                <h2 class="mb-4" style="color: var(--primary-color);">
+                    <i class="fas fa-map-marked-alt me-2"></i>智慧导览系统
+                </h2>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">导览路线地图</h5>
+                                <div style="background: linear-gradient(45deg, #74b9ff, #0984e3); height: 300px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;">
+                                    <div class="text-center">
+                                        <i class="fas fa-map" style="font-size: 4rem; margin-bottom: 1rem;"></i>
+                                        <h4>交互式导览地图</h4>
+                                        <p>点击下方路线查看详细信息</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title">导览路线选择</h5>
+                                <div class="route-card" onclick="showRouteDetails('文化探索路线')">
+                                    <h6><i class="fas fa-landmark me-2"></i>文化探索路线</h6>
+                                    <small>全程约2小时，包含8个文化景点</small>
+                                </div>
+                                <div class="route-card" onclick="showRouteDetails('建筑欣赏路线')">
+                                    <h6><i class="fas fa-archway me-2"></i>建筑欣赏路线</h6>
+                                    <small>全程约1.5小时，重点参观传统建筑</small>
+                                </div>
+                                <div class="route-card" onclick="showRouteDetails('民俗体验路线')">
+                                    <h6><i class="fas fa-users me-2"></i>民俗体验路线</h6>
+                                    <small>全程约3小时，深度体验当地民俗</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title" id="routeTitle">路线详情</h5>
+                                <div id="routeDetails" class="p-3 bg-light rounded">
+                                    <p class="text-muted">请选择上方路线查看详细信息</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <div class="modal fade" id="resultModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">AI识别结果</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                    <h4 class="mt-3" id="modalResult">识别成功！</h4>
+                    <p id="modalDetail">建筑类型已成功识别</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" data-bs-dismiss="modal">确定</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 页面切换功能
+        function showPage(pageId) {
+            // 更新导航激活状态
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // 切换页面显示
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            
+            // 初始化对应页面的图表
+            if (pageId === 'home') initHomeCharts();
+            if (pageId === 'gene') initGeneCharts();
+        }
+
+        // 首页图表初始化
+        function initHomeCharts() {
+            // 热力图
+            new Chart(document.getElementById('heatMap'), {
+                type: 'bar',
+                data: {
+                    labels: ['渝东南', '渝东北', '主城区', '渝西', '渝中'],
+                    datasets: [{
+                        label: '村落数量',
+                        data: [45, 32, 18, 25, 8],
+                        backgroundColor: ['#1a5fb4', '#26a269', '#c64600', '#a51d2d', '#613583']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            // 饼图
+            new Chart(document.getElementById('genePie'), {
+                type: 'pie',
+                data: {
+                    labels: ['建筑基因', '饮食基因', '艺术基因', '民俗基因', '其他'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: ['#1a5fb4', '#26a269', '#c64600', '#a51d2d', '#613583']
+                    }]
+                }
+            });
+        }
+
+        // 文化基因图表初始化
+        function initGeneCharts() {
+            // 柱状图
+            new Chart(document.getElementById('geneChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['建筑', '饮食', '艺术', '民俗', '语言', '信仰'],
+                    datasets: [{
+                        label: '基因数量',
+                        data: [156, 89, 67, 45, 78, 34],
+                        backgroundColor: '#1a5fb4'
+                    }]
+                }
+            });
+
+            // 雷达图
+            new Chart(document.getElementById('featureRadar'), {
+                type: 'radar',
+                data: {
+                    labels: ['完整性', '独特性', '传承性', '影响力', '研究价值'],
+                    datasets: [{
+                        label: '基因特征',
+                        data: [85, 92, 78, 65, 88],
+                        backgroundColor: 'rgba(26, 95, 180, 0.2)',
+                        borderColor: '#1a5fb4'
+                    }]
+                }
+            });
+        }
+
+        // AI识别相关功能
+        function uploadImage() {
+            alert('模拟文件上传功能：请选择建筑图片文件');
+        }
+
+        function simulateUpload() {
+            const results = [
+                '穿斗式吊脚楼',
+                '天井院落',
+                '石板房',
+                '土家族民居',
+                '苗族吊脚楼'
+            ];
+            const randomResult = results[Math.floor(Math.random() * results.length)];
+            
+            document.getElementById('resultPreview').innerHTML = `
+                <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h4 class="mt-3 text-success">识别成功！</h4>
+                <p><strong>识别结果：</strong>${randomResult}</p>
+                <p><strong>置信度：</strong>${(Math.random() * 10 + 90).toFixed(1)}%</p>
+            `;
+            
+            // 显示模态框
+            document.getElementById('modalResult').textContent = `识别成功：${randomResult}`;
+            document.getElementById('modalDetail').textContent = `AI模型成功识别出${randomResult}，置信度${(Math.random() * 10 + 90).toFixed(1)}%`;
+            new bootstrap.Modal(document.getElementById('resultModal')).show();
+        }
+
+        function viewDetail(type) {
+            alert(`查看${type}的详细分析报告`);
+        }
+
+        // BIM模型功能
+        function rotateModel() {
+            alert('模型旋转动画演示中...');
+        }
+
+        function changeView(view) {
+            alert(`切换到${view}视图`);
+        }
+
+        function showModelDetails() {
+            alert('显示BIM模型详细信息');
+        }
+
+        // 数据管理功能
+        function searchData() {
+            const query = document.getElementById('searchInput').value;
+            alert(`搜索村落：${query}`);
+        }
+
+        function showAddForm() {
+            alert('显示新增村落表单');
+        }
+
+        function exportData() {
+            alert('导出数据到Excel文件');
+        }
+
+        function editData(id) {
+            alert(`编辑村落数据：${id}`);
+        }
+
+        function deleteData(id) {
+            if (confirm(`确定要删除村落 ${id} 吗？`)) {
+                alert(`村落 ${id} 已删除`);
+            }
+        }
+
+        // 智慧导览功能
+        function showRouteDetails(routeName) {
+            document.getElementById('routeTitle').textContent = routeName + ' - 详细路线';
+            
+            const details = {
+                '文化探索路线': `
+                    <h6>路线概览</h6>
+                    <ul>
+                        <li>起点：古镇入口广场</li>
+                        <li>途径：古戏台 → 祠堂 → 老茶馆 → 手工作坊</li>
+                        <li>终点：文化展览馆</li>
+                    </ul>
+                    <p><strong>预计时长：</strong>2小时</p>
+                    <p><strong>特色：</strong>深度体验当地文化传统</p>
+                `,
+                '建筑欣赏路线': `
+                    <h6>路线概览</h6>
+                    <ul>
+                        <li>起点：吊脚楼群</li>
+                        <li>途径：天井院落 → 石板街巷 → 古桥</li>
+                        <li>终点：观景平台</li>
+                    </ul>
+                    <p><strong>预计时长：</strong>1.5小时</p>
+                    <p><strong>特色：</strong>欣赏传统建筑艺术</p>
+                `,
+                '民俗体验路线': `
+                    <h6>路线概览</h6>
+                    <ul>
+                        <li>起点：民俗广场</li>
+                        <li>途径：手工艺体验馆 → 民俗表演场 → 特色小吃街</li>
+                        <li>终点：民俗博物馆</li>
+                    </ul>
+                    <p><strong>预计时长：</strong>3小时</p>
+                    <p><strong>特色：</strong>参与式民俗文化体验</p>
+                `
+            };
+            
+            document.getElementById('routeDetails').innerHTML = details[routeName] || '<p>路线信息加载中...</p>';
+        }
+
+        // 文化基因详情
+        function showGeneDetail(type) {
+            alert(`显示${type}的详细分析`);
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initHomeCharts();
+        });
+    </script>
+</body>
+</html>
